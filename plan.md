@@ -17,7 +17,7 @@ Until then, both APIs keep working as today but only get critical fixes. A migra
 
 **Effect on the Cristin app:** when Cristin API v2 stops answering, every request fails. The app treats a failed request as "no publications", so the first run after the switch-off would delete every non-starred synced publication on every CV. **The NVA app must be live, or the Cristin app disabled, before 28 Feb 2027.**
 
-**Effect on this app:** only the default for `nvaInstitution` (`Env.kt:18`) uses the `/cristin/organization/...` form. On 9 Nov the search accepted `unit=7464` and `unit=7464.0.0.0` with the same results, and `contributor` accepts the bare person ID. So switch the default to the bare ID. The new endpoint names didn't work yet on 9 Nov (`/organization/7464.0.0.0` and `/person/22568` returned 403).
+**Effect on this app:** only the default for `nvaInstitution` (`Env.kt:18`) uses the `/cristin/organization/...` form. On 9 Nov the search accepted `unit=7464` and `unit=7464.0.0.0` with the same results, and `contributor` accepts the bare person ID. So switch the default to the bare ID. The new endpoint names didn't work yet on 9 Nov (`/organization/7464.0.0.0` and `/person/{id}` returned 403).
 
 **Effect on the website (outside this plan, but on the same deadline):**
 

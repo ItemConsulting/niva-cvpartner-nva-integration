@@ -93,7 +93,7 @@ class NvaConversionTest {
           "publicationInstance": {"type": "AcademicChapter", "pages": {"begin": "10", "end": "20"}},
           "publicationContext": {"type": "Anthology", "entityDescription": {
             "mainTitle": "Book title",
-            "contributors": [{"identity": {"name": "Zachary P. Neal"}}, {"identity": {"name": "Ola Nordmann"}}],
+            "contributors": [{"identity": {"name": "Anne B. Nordmann"}}, {"identity": {"name": "Ola Nordmann"}}],
             "reference": {
               "publicationInstance": {"type": "BookAnthology"},
               "publicationContext": {"publisher": {"name": "Routledge"}}
@@ -106,7 +106,7 @@ class NvaConversionTest {
 
     assertIs<Chapter>(chapter)
     assertEquals(
-      "Nordkvinne, K. (2016). Chapter title. In Z. P. Neal & O. Nordmann (Eds.), Book title (pp. 10-20). Routledge.",
+      "Nordkvinne, K. (2016). Chapter title. In A. B. Nordmann & O. Nordmann (Eds.), Book title (pp. 10-20). Routledge.",
       chapter.toString(),
     )
   }

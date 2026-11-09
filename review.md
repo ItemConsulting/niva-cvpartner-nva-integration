@@ -49,7 +49,7 @@ On the branch `upgrade-and-fixes`, not yet committed:
 |---|---|---|
 | 1 | `order=desc` makes every NVA search fail (`NvaService.kt:43`); use `sort=publication_date:desc` | Unmodified code: four 400s, 0 publications |
 | 2 | A failed search counts as "no publications", which triggers deletes (`NvaService.kt:57`) | From the code; should skip that user instead |
-| 3 | Starred publications lose their authors, journal and book details, because `/publication/{id}` returns less than search | Real output: `(2026). Estuarine mixing… 23, 5533-5548.` and `In Title is missing…` |
+| 3 | Starred publications lose their authors, journal and book details, because `/publication/{id}` returns less than search | Real output: `(2026). <title>. <volume>, <pages>.` and `In Title is missing…` |
 | 4 | Authors are cut off at 10 (`NvaService.kt:111`) and not sorted by `sequence` | 38 of 184 publications truncated, 44 of 184 out of order |
 | 5 | Migration from Cristin IDs is destructive | Non-starred entries are deleted and recreated, which should lose custom order and bring hidden ones back; old starred entries go stale and can appear twice |
 | 6 | No rate limiting on Flowcase calls | Rough estimate: 1,200 writes a night, about 15 researchers, using the 150/min limit noted in `xp-niva` |
