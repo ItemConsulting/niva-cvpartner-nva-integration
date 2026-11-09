@@ -52,13 +52,17 @@ data class Report(
   private fun formatSeries() = if (series != null && reportNumber != null) "($series $reportNumber)" else null
 
   companion object {
-    private fun extractArchiveUrls(result: NvaResult): List<String>? {
-      // Prefer HandleIdentifier URLs (archive links like hdl.handle.net)
-      val handleUrls = result.additionalIdentifiers
-        ?.filter { it.type == "HandleIdentifier" && it.value != null }
-        ?.map { it.value!! }
+    private const val NIVA_ARCHIVE_SOURCE = "brage@niva"
 
-      if (!handleUrls.isNullOrEmpty()) return handleUrls
+    private fun extractArchiveUrls(result: NvaResult): List<String>? {
+      // Prefer one HandleIdentifier URL (archive links like hdl.handle.net). Reports archived
+      // by several institutions have one handle each, so prefer NIVA's own archive.
+      val handles = result.additionalIdentifiers
+        ?.filter { it.type == "HandleIdentifier" && it.value != null }
+        ?: emptyList()
+      val handle = handles.find { it.sourceName == NIVA_ARCHIVE_SOURCE } ?: handles.firstOrNull()
+
+      if (handle != null) return listOf(handle.value!!)
 
       // Fall back to NVA publication URL
       return result.id?.let { listOf(it) }

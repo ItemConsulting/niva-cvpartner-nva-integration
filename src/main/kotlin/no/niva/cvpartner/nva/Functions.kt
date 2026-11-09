@@ -7,6 +7,7 @@ import getLogger
 import no.niva.cvpartner.nva.model.CVPartner.User
 import no.niva.cvpartner.nva.model.CVPartnerAction
 import no.niva.cvpartner.nva.model.CVPartnerNoAction
+import no.niva.cvpartner.nva.model.CVPartnerSkipped
 import no.niva.cvpartner.nva.model.ResultCounter
 import no.niva.cvpartner.nva.service.CVService
 import setLogger
@@ -64,6 +65,9 @@ fun runFunction(users: List<User> = listOf()) {
 
         """.trimIndent()
       }
+      is CVPartnerSkipped -> logger.severe {
+        "Result for userId: ${it.userId}, cvId: ${it.cvId}, nvaId: ${it.nvaId}: skipped, nothing changed. ${it.reason}"
+      }
     }
   }
 
@@ -79,6 +83,9 @@ fun runFunction(users: List<User> = listOf()) {
   }
   if (validResult.deleteFail > 0) {
     logger.severe { "Failed delete ${validResult.deleteFail} publication in this run!" }
+  }
+  if (validResult.skippedUsers > 0) {
+    logger.severe { "Skipped ${validResult.skippedUsers} users in this run because NVA failed!" }
   }
 
   logger.info {

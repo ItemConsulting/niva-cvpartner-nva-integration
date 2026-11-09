@@ -7,8 +7,10 @@ import no.niva.cvpartner.nva.model.CVPartnerAction
 import no.niva.cvpartner.nva.model.CVPartnerNoAction
 import no.niva.cvpartner.nva.model.CVPartnerPublication
 import no.niva.cvpartner.nva.model.CVPartnerResult
+import no.niva.cvpartner.nva.model.CVPartnerSkipped
 import no.niva.cvpartner.nva.model.CVUser
 import no.niva.cvpartner.nva.model.GroupedByAction
+import no.niva.cvpartner.nva.model.NvaError
 import no.niva.cvpartner.nva.model.Publication.Publication
 import no.niva.cvpartner.nva.service.CVService
 import no.niva.cvpartner.nva.service.NvaService
@@ -62,11 +64,16 @@ fun runProgramForSingleUser(cvUser: CVUser): CVPartnerResult {
   logger.info { "User $userId has ${normalBlogs.size} normal blogs in CVPartner" }
   logger.info { "User $userId has ${starredBlogs.size} starred blogs in CVPartner. These will not be deleted." }
 
-  val allPublications = NvaService.getPublications(nvaId)
+  // If NVA fails, change nothing for this user: missing publications would otherwise look removed and be deleted.
+  val (allPublications, starredPublications) = try {
+    val all = NvaService.getPublications(nvaId)
+    val starred = starredBlogs.mapNotNull { it.external_unique_id }.mapNotNull { NvaService.getPublication(it) }
+    Pair(all, starred)
+  } catch (e: NvaError) {
+    logger.severe { "Skipping user $userId (NVA person ID $nvaId): ${e.customMessage}. Nothing was changed in CVPartner." }
+    return CVPartnerSkipped(userId, cvId, nvaId, e.customMessage)
+  }
   logger.info { "Found ${allPublications.size} normal publications in NVA for $nvaId" }
-
-  val starredBlogsNvaId = starredBlogs.mapNotNull { it.external_unique_id }
-  val starredPublications = starredBlogsNvaId.mapNotNull { NvaService.getPublication(it) }
   logger.info { "Found ${starredPublications.size} starred publications in NVA for $nvaId" }
 
   val normalPublications = takeTotal20PerPublicationType(allPublications, starredPublications)

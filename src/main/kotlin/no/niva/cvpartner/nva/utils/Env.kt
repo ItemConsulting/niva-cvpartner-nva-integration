@@ -15,7 +15,7 @@ object Env {
   private val cvPartnerUrl = System.getenv("cvPartnerUrl") ?: throw Error("The 'cvPartnerUrl' env-var is not set")
 
   // NVA institution ID for NIVA (used for search filtering)
-  private val nvaInstitution = System.getenv("nvaInstitution") ?: "https://api.nva.unit.no/cristin/organization/7464.0.0.0"
+  private val nvaInstitution = System.getenv("nvaInstitution") ?: "7464.0.0.0"
 
   fun getCVPartnerToken() = token
   fun getTagIdForNva() = nvaTagIdCvPartner

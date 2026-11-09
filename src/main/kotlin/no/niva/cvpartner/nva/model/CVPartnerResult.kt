@@ -32,4 +32,11 @@ data class CVPartnerAction(
 
 data class CVPartnerNoAction(override val userId: String, override val cvId: String) : CVPartnerResult()
 
+data class CVPartnerSkipped(
+  override val userId: String,
+  override val cvId: String,
+  val nvaId: String,
+  val reason: String,
+) : CVPartnerResult()
+
 data class RequestResult(val numberSuccessful: Int, val numberFailed: Int)

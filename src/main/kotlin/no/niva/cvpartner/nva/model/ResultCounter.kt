@@ -7,6 +7,7 @@ data class ResultCounter(
   val updateFail: Int,
   val created: Int,
   val createdFail: Int,
+  val skippedUsers: Int = 0,
 ) {
   fun addFromCvPartnerAction(cvPartner: CVPartnerResult): ResultCounter = when (cvPartner) {
     is CVPartnerAction -> ResultCounter(
@@ -16,7 +17,9 @@ data class ResultCounter(
       updateFail + cvPartner.updateResult.numberFailed,
       created + cvPartner.createResult.numberSuccessful,
       createdFail + cvPartner.createResult.numberFailed,
+      skippedUsers,
     )
     is CVPartnerNoAction -> this
+    is CVPartnerSkipped -> copy(skippedUsers = skippedUsers + 1)
   }
 }

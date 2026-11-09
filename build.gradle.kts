@@ -23,12 +23,15 @@ dependencies {
   implementation(kotlin("reflect"))
   implementation("com.microsoft.azure.functions:azure-functions-java-library:3.3.0")
   testImplementation(kotlin("test"))
+  testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
 tasks.test {
   environment("tagIdNva", "test")
   environment("cvtoken", "test")
   environment("cvPartnerUrl", "test")
+  // A closed local port, so no test reaches the real NVA API
+  environment("NVA_BASE_URL", "http://127.0.0.1:9")
   useJUnitPlatform()
 }
 
