@@ -1,9 +1,9 @@
-import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
-  kotlin("jvm") version "1.6.20"
-  id("org.jlleitschuh.gradle.ktlint") version "10.3.0"
-  id("com.microsoft.azure.azurefunctions") version "1.12.1"
+  kotlin("jvm") version "2.4.21"
+  id("org.jlleitschuh.gradle.ktlint") version "14.2.0"
+  id("com.microsoft.azure.azurefunctions") version "1.18.0"
   application
 }
 
@@ -17,12 +17,12 @@ repositories {
 dependencies {
   implementation("com.github.kittinunf.fuel:fuel:2.3.1")
   implementation("com.github.kittinunf.fuel:fuel-jackson:2.3.1")
-  implementation("com.fasterxml.jackson.module:jackson-module-kotlin:2.13.3")
-  implementation("com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.13.3")
-  implementation("io.github.microutils:kotlin-logging-jvm:2.1.21")
-  implementation("org.slf4j:slf4j-simple:1.7.36")
-  implementation("com.microsoft.azure.functions:azure-functions-java-library:3.0.0")
-  testImplementation("org.jetbrains.kotlin:kotlin-test:1.6.21")
+  implementation(platform("com.fasterxml.jackson:jackson-bom:2.22.4"))
+  implementation("com.fasterxml.jackson.module:jackson-module-kotlin")
+  implementation("com.fasterxml.jackson.datatype:jackson-datatype-jsr310")
+  implementation(kotlin("reflect"))
+  implementation("com.microsoft.azure.functions:azure-functions-java-library:3.3.0")
+  testImplementation(kotlin("test"))
 }
 
 tasks.test {
@@ -32,8 +32,13 @@ tasks.test {
   useJUnitPlatform()
 }
 
-tasks.withType<KotlinCompile> {
-  kotlinOptions.jvmTarget = "1.8"
+java {
+  sourceCompatibility = JavaVersion.VERSION_21
+  targetCompatibility = JavaVersion.VERSION_21
+}
+
+kotlin {
+  compilerOptions { jvmTarget.set(JvmTarget.JVM_21) }
 }
 
 application {
@@ -49,12 +54,13 @@ azurefunctions {
   setRuntime(
     closureOf<com.microsoft.azure.gradle.configuration.GradleRuntimeConfig> {
       os("Windows")
-    }
+      javaVersion("21")
+    },
   )
 
   setAuth(
     closureOf<com.microsoft.azure.gradle.auth.GradleAuthConfig> {
       type = "azure_cli"
-    }
+    },
   )
 }

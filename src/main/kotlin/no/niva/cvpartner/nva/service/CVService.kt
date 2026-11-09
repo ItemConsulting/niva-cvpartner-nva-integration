@@ -31,7 +31,7 @@ object CVService {
 
     return result.fold(
       success = { it },
-      failure = { logError(it, "GetUser failed with error: ${it.message}") ?: emptyList() }
+      failure = { logError(it, "GetUser failed with error: ${it.message}") ?: emptyList() },
     )
   }
 
@@ -40,7 +40,7 @@ object CVService {
 
     return result.fold(
       success = { it },
-      failure = { logError(it, "GetUserCV failed with error: ${it.message}") }
+      failure = { logError(it, "GetUserCV failed with error: ${it.message}") },
     )
   }
 
@@ -49,7 +49,7 @@ object CVService {
 
     return result.fold(
       success = { it },
-      failure = { logError(it, "postPublications failed with error: ${it.message}") }
+      failure = { logError(it, "postPublications failed with error: ${it.message}") },
     )
   }
 
@@ -59,7 +59,7 @@ object CVService {
 
     return result.fold(
       success = { it },
-      failure = { logError(it, "updatePublication failed with error: ${it.message}") }
+      failure = { logError(it, "updatePublication failed with error: ${it.message}") },
     )
   }
 
@@ -68,21 +68,21 @@ object CVService {
 
     return result.fold(
       success = { it },
-      failure = { logError(it, "deletePublication failed with error: ${it.message}") }
+      failure = { logError(it, "deletePublication failed with error: ${it.message}") },
     )
   }
 
-  fun shouldBeDisabled(publication: Publication, blog: Blog? = null): Boolean {
-    return if (blog == null && publication.title == null) true
-    else if (blog != null && hasRegainedTitle(blog, publication)) false
-    else blog?.disabled ?: false
+  fun shouldBeDisabled(publication: Publication, blog: Blog? = null): Boolean = if (blog == null && publication.title == null) {
+    true
+  } else if (blog != null && hasRegainedTitle(blog, publication)) {
+    false
+  } else {
+    blog?.disabled ?: false
   }
 
-  private fun getCvPartner(path: String, parameters: Parameters? = null): Request {
-    return Fuel.get(path, parameters)
-      .header(Headers.AUTHORIZATION, listOf("Token token=$TOKEN"))
-      .header(Headers.CONTENT_TYPE, listOf("application/json"))
-  }
+  private fun getCvPartner(path: String, parameters: Parameters? = null): Request = Fuel.get(path, parameters)
+    .header(Headers.AUTHORIZATION, listOf("Token token=$TOKEN"))
+    .header(Headers.CONTENT_TYPE, listOf("application/json"))
 
   private fun postCvPartner(path: String, post: CVPartnerPublication, parameters: Parameters? = null): Request {
     val mapper = jacksonObjectMapper()
@@ -104,11 +104,9 @@ object CVService {
       .jsonBody(json)
   }
 
-  private fun deleteCvPartner(path: String, parameters: Parameters? = null): Request {
-    return Fuel.delete(path, parameters)
-      .header(Headers.AUTHORIZATION, listOf("Token token=$TOKEN"))
-      .header(Headers.CONTENT_TYPE, listOf("application/json"))
-  }
+  private fun deleteCvPartner(path: String, parameters: Parameters? = null): Request = Fuel.delete(path, parameters)
+    .header(Headers.AUTHORIZATION, listOf("Token token=$TOKEN"))
+    .header(Headers.CONTENT_TYPE, listOf("application/json"))
 
   private fun <T> logError(error: FuelError, message: String): T? {
     logger.severe { message }

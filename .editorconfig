@@ -1,0 +1,11 @@
+[*]
+indent_size=2
+end_of_line = lf
+charset = utf-8
+trim_trailing_whitespace = true
+insert_final_newline = true
+[*.{kt,kts}]
+ij_kotlin_name_count_to_use_star_import = 99
+ktlint_code_style = intellij_idea
+# The model packages (CVPartner, Nva, Publication) are capitalised; renaming them isn't worth the churn.
+ktlint_standard_package-name = disabled

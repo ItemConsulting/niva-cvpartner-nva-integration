@@ -11,7 +11,7 @@ data class CVPartnerAction(
   val nvaId: String,
   val deleteResult: RequestResult,
   val updateResult: RequestResult,
-  val createResult: RequestResult
+  val createResult: RequestResult,
 ) : CVPartnerResult() {
   constructor(
     userId: String,
@@ -19,14 +19,14 @@ data class CVPartnerAction(
     nvaId: String,
     deleteResult: List<String?>,
     updateResult: List<String?>,
-    createResult: List<String?>
+    createResult: List<String?>,
   ) : this (
     userId,
     cvId,
     nvaId,
     RequestResult(deleteResult.filterNotNull().size, deleteResult.filter { it == null }.size),
     RequestResult(updateResult.filterNotNull().size, updateResult.filter { it == null }.size),
-    RequestResult(createResult.filterNotNull().size, createResult.filter { it == null }.size)
+    RequestResult(createResult.filterNotNull().size, createResult.filter { it == null }.size),
   )
 }
 

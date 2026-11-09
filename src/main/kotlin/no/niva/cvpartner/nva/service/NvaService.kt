@@ -8,9 +8,20 @@ import com.fasterxml.jackson.module.kotlin.registerKotlinModule
 import com.github.kittinunf.fuel.Fuel
 import com.github.kittinunf.fuel.jackson.responseObject
 import getLogger
-import no.niva.cvpartner.nva.model.Nva.*
-import no.niva.cvpartner.nva.model.NvaError
-import no.niva.cvpartner.nva.model.Publication.*
+import no.niva.cvpartner.nva.model.Nva.NvaResult
+import no.niva.cvpartner.nva.model.Nva.NvaSearchResponse
+import no.niva.cvpartner.nva.model.Nva.Person
+import no.niva.cvpartner.nva.model.Publication.Article
+import no.niva.cvpartner.nva.model.Publication.Book
+import no.niva.cvpartner.nva.model.Publication.Chapter
+import no.niva.cvpartner.nva.model.Publication.Publication
+import no.niva.cvpartner.nva.model.Publication.Report
+import no.niva.cvpartner.nva.model.Publication.getCategoryTypeOrNull
+import no.niva.cvpartner.nva.model.Publication.getPublicationTypeGroups
+import no.niva.cvpartner.nva.model.Publication.isArticleType
+import no.niva.cvpartner.nva.model.Publication.isBookType
+import no.niva.cvpartner.nva.model.Publication.isChapterType
+import no.niva.cvpartner.nva.model.Publication.isReportType
 
 object NvaService {
   private val NVA_BASE_URL = System.getenv("NVA_BASE_URL") ?: "https://api.nva.unit.no"
@@ -56,7 +67,7 @@ object NvaService {
         },
         failure = { error ->
           logger.severe { "NVA search for $groupName failed: ${error.message}" }
-        }
+        },
       )
     }
 
@@ -80,7 +91,7 @@ object NvaService {
       failure = { error ->
         logger.severe { "Failed to get NVA publication $nvaId: ${error.message}" }
         null
-      }
+      },
     )
   }
 

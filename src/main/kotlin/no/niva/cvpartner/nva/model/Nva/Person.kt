@@ -9,9 +9,7 @@ data class Person(val firstName: String, val lastName: String, val role: PersonR
     return "$lastName, $firstAndMiddles"
   }
 
-  fun stringify(reversed: Boolean = false): String {
-    return if (reversed) this.toStringReversed() else this.toString()
-  }
+  fun stringify(reversed: Boolean = false): String = if (reversed) this.toStringReversed() else this.toString()
 
   private fun firstNamesInitials() = firstName
     .trim()
@@ -21,13 +19,10 @@ data class Person(val firstName: String, val lastName: String, val role: PersonR
   private fun toStringReversed() = "${firstNamesInitials()} $lastName"
 
   companion object {
-    fun formatPersons(persons: List<Person>, reversNames: Boolean = false): String? {
-
-      return when (val numberOfPersons = persons.size) {
-        0 -> null
-        1 -> persons.first().stringify(reversNames)
-        else -> formatManyPersons(persons, numberOfPersons, reversNames)
-      }
+    fun formatPersons(persons: List<Person>, reversNames: Boolean = false): String? = when (val numberOfPersons = persons.size) {
+      0 -> null
+      1 -> persons.first().stringify(reversNames)
+      else -> formatManyPersons(persons, numberOfPersons, reversNames)
     }
 
     private fun formatManyPersons(persons: List<Person>, numberOfPersons: Int, reversNames: Boolean): String {
@@ -69,5 +64,5 @@ data class Person(val firstName: String, val lastName: String, val role: PersonR
 enum class PersonRole {
   AUTHOR,
   EDITOR,
-  EDITORIALBOARD;
+  EDITORIALBOARD,
 }

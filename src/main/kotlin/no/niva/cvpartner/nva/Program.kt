@@ -48,7 +48,6 @@ fun runProgram(users: List<User>): List<CVPartnerResult> {
   Then it updates CVPartner with the data from NVA when there are differences
  */
 fun runProgramForSingleUser(cvUser: CVUser): CVPartnerResult {
-
   val userId = cvUser.user.id
   val cvId = cvUser.user.default_cv_id
   val nvaId = cvUser.cv.getNvaId() ?: return CVPartnerNoAction(userId, cvId)
@@ -80,7 +79,7 @@ fun runProgramForSingleUser(cvUser: CVUser): CVPartnerResult {
     normalBlogs,
     starredBlogs,
     normalPublications,
-    starredPublications
+    starredPublications,
   )
 
   return CVPartnerAction(userId, cvId, nvaId, deleteResult.toList(), updateResult.toList(), createResult.toList())
@@ -110,14 +109,13 @@ fun updatePublicationsInCVPartner(
   normalBlogs: List<Blog>,
   starredBlogs: List<Blog>,
   normalPublications: List<Publication>,
-  starredPublication: List<Publication>
+  starredPublication: List<Publication>,
 ): Triple<List<String?>, List<String?>, List<String?>> {
-
   val (forDeleting, forUpdating, forCreating) = groupByActionInCVPartner(normalPublications, normalBlogs)
   val starredPairedForUpdating = combineBlogAndPublicationForUpdating(
     starredBlogs,
     starredPublication,
-    starredPublication.map { it.id }.toSet()
+    starredPublication.map { it.id }.toSet(),
   )
 
   val deleteResult = deleteFromCVPartner(userId, cvId, forDeleting)
@@ -159,7 +157,7 @@ fun combineBlogAndPublicationForUpdating(blogs: List<Blog>, publications: List<P
 
 fun formatUpdateBlogsToCVPartner(
   normalPaired: List<Pair<Blog, Publication>>,
-  starredPaired: List<Pair<Blog, Publication>>
+  starredPaired: List<Pair<Blog, Publication>>,
 ): List<CVPartnerPublication> {
   val normalAndStarredCombinedForUpdating = normalPaired.toSet().union(starredPaired.toSet()).toList()
   val updatedPublications = removeWhenBlogAndPublicationIsIdentical(normalAndStarredCombinedForUpdating)
@@ -175,7 +173,7 @@ fun formatUpdateBlogsToCVPartner(
         blog._id,
         blog.order,
         blog.starred,
-        CVService.shouldBeDisabled(publication, blog)
+        CVService.shouldBeDisabled(publication, blog),
       )
     }
 }
@@ -186,22 +184,18 @@ fun formatCreateBlogsToCVPartner(publications: List<Publication>) = publications
     null,
     index + 1,
     false,
-    CVService.shouldBeDisabled(publication)
+    CVService.shouldBeDisabled(publication),
   )
 }
 
-fun removeWhenBlogAndPublicationIsIdentical(combinedBlogPub: List<Pair<Blog, Publication>>): List<Pair<Blog, Publication>> {
-  return combinedBlogPub.filter { (blog, pub) -> blog.long_description?.get("no") != pub.toString() }
-}
+fun removeWhenBlogAndPublicationIsIdentical(combinedBlogPub: List<Pair<Blog, Publication>>): List<Pair<Blog, Publication>> = combinedBlogPub.filter { (blog, pub) -> blog.long_description?.get("no") != pub.toString() }
 
 fun logRemovedDueToIdentical(allCombined: List<Pair<Blog, Publication>>, thoseThatShouldBeUpdated: List<Pair<Blog, Publication>>) {
   allCombined.toSet().subtract(thoseThatShouldBeUpdated.toSet()).toList()
     .forEach { (blog, pub) -> logger.info { "Blog with id: ${blog._id}, and nvaId: ${pub.id} was not updated since it has not changed" } }
 }
 
-fun removePublicationsWithoutTitle(combinedBlogPub: List<Pair<Blog, Publication>>): List<Pair<Blog, Publication>> {
-  return combinedBlogPub.filter { (_, pub) -> pub.title != null }
-}
+fun removePublicationsWithoutTitle(combinedBlogPub: List<Pair<Blog, Publication>>): List<Pair<Blog, Publication>> = combinedBlogPub.filter { (_, pub) -> pub.title != null }
 
 fun logRemovedWithoutTitle(allCombined: List<Pair<Blog, Publication>>, thoseThatShouldBeUpdated: List<Pair<Blog, Publication>>) {
   allCombined.toSet().subtract(thoseThatShouldBeUpdated.toSet())

@@ -12,10 +12,8 @@ import no.niva.cvpartner.nva.service.CVService
 import setLogger
 import java.util.logging.Logger
 
-
 @FunctionName("NvaCVPartner")
 fun function(@TimerTrigger(name = "NvaCVPartnerTimer", schedule = "0 0 1 * * *") timer: String, context: ExecutionContext) {
-
   val startTime = System.currentTimeMillis()
   val logger = context.logger ?: Logger.getAnonymousLogger()
   setLogger(logger)
@@ -30,7 +28,6 @@ fun function(@TimerTrigger(name = "NvaCVPartnerTimer", schedule = "0 0 1 * * *")
 }
 
 fun runFunction(users: List<User> = listOf()) {
-
   val logger = getLogger()
 
   logger.info { "Application started" }
@@ -65,13 +62,13 @@ fun runFunction(users: List<User> = listOf()) {
           Successfully created: ${it.createResult.numberSuccessful} in CVPartner
           Failed to create: ${it.createResult.numberFailed} in CVPartner
 
-      """.trimIndent()
+        """.trimIndent()
       }
     }
   }
 
   val validResult = result.fold(
-    ResultCounter(0,0,0,0,0,0)
+    ResultCounter(0, 0, 0, 0, 0, 0),
   ) { counter, cvPartner -> counter.addFromCvPartnerAction(cvPartner) }
 
   if (validResult.createdFail > 0) {
@@ -102,7 +99,6 @@ fun runFunction(users: List<User> = listOf()) {
 }
 
 tailrec fun getAllUsers(offset: Int = 0, result: List<User> = emptyList()): List<User> {
-
   val users = CVService.getUsers(offset)
   if (users.isEmpty()) return result
   val fullResult = result + users

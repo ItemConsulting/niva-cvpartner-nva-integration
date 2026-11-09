@@ -18,6 +18,6 @@ data class Blog(
     mapOf("no" to publication.getCvPartnerTitle(), "int" to publication.getCvPartnerTitle()),
     order,
     starred,
-    disabled
+    disabled,
   )
 }

@@ -44,7 +44,7 @@ data class Article(
       Person.formatPersons(contributors),
       "($publishYear)",
       getTitleOrDefault(),
-      formatPublisher()
+      formatPublisher(),
     ).joinToString(". ", postfix = ".") { it.trim().removeSuffix(".") }
 
     return if (doi != null) "$data $doi" else data
@@ -57,14 +57,15 @@ data class Article(
   private fun formatPublisher() = listOfNotNull(
     publisher,
     formatVolume(),
-    formatNumbers()
+    formatNumbers(),
   ).joinToString(separator = ", ")
 
   private fun formatVolume() = if (issue != null && volume != null) "$volume($issue)" else volume
 
   private fun formatNumbers(): String? {
-    if (articleNumber != null) return "Article $articleNumber"
-    else if (pagesFrom != null && pagesTo != null) {
+    if (articleNumber != null) {
+      return "Article $articleNumber"
+    } else if (pagesFrom != null && pagesTo != null) {
       return "$pagesFrom-$pagesTo"
     } else {
       return if (issue != null || volume != null) return pagesCount else null

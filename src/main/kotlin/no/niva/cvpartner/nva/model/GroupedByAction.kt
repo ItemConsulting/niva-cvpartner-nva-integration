@@ -6,5 +6,5 @@ import no.niva.cvpartner.nva.model.Publication.Publication
 data class GroupedByAction(
   val forDeleting: List<Blog>,
   val forUpdating: List<Pair<Blog, Publication>>,
-  val forCreating: List<Publication>
+  val forCreating: List<Publication>,
 )

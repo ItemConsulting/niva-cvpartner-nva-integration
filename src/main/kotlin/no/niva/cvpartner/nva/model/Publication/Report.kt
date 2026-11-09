@@ -15,7 +15,7 @@ data class Report(
   override val created: LocalDateTime?,
   val series: String?,
   val reportNumber: String?,
-  val urls: List<String>?
+  val urls: List<String>?,
 ) : Publication {
 
   constructor(result: NvaResult, category: CategoryType, contributors: List<Person>) : this(

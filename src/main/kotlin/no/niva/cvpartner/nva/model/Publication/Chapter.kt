@@ -19,7 +19,7 @@ data class Chapter(
   val titleBook: String?,
   val pagesFrom: String?,
   val pagesTo: String?,
-  val doi: String?
+  val doi: String?,
 ) : Publication {
 
   constructor(
@@ -27,7 +27,7 @@ data class Chapter(
     category: CategoryType,
     chapterContributors: List<Person>,
     bookResult: NvaResult?,
-    bookContributors: List<Person>
+    bookContributors: List<Person>,
   ) : this(
     category,
     result.identifier ?: "",
@@ -74,7 +74,7 @@ data class Chapter(
 
     return listOfNotNull(
       bookNames?.let { "${it}$namesSuffix" },
-      titleAndPages
+      titleAndPages,
     ).joinToString(separator = ", ", prefix = "In ") { it.trim().removeSuffix(".") }
   }
 }
