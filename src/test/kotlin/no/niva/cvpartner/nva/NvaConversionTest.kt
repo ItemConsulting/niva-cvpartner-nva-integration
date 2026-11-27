@@ -67,19 +67,33 @@ class NvaConversionTest {
   }
 
   @Test
-  fun `BookAnthology is converted to a book`() {
+  fun `AcademicCommentary is converted to a book`() {
     val book = convert(
       """
       {"identifier": "b1", "entityDescription": {
         "mainTitle": "Edited book", "publicationDate": {"year": "2020"},
         "contributors": [${contributor("Ola Nordmann", 1, "Editor")}],
-        "reference": {"publicationInstance": {"type": "BookAnthology"}, "publicationContext": {"publisher": {"name": "Routledge"}}}
+        "reference": {"publicationInstance": {"type": "AcademicCommentary"}, "publicationContext": {"publisher": {"name": "Routledge"}}}
       }}
       """,
     )
 
     assertIs<Book>(book)
     assertEquals("Nordmann, O. (Ed.). (2020). Edited book. Routledge.", book.toString())
+  }
+
+  @Test
+  fun `BookAnthology is not synced`() {
+    val book = convert(
+      """
+      {"identifier": "b2", "entityDescription": {
+        "mainTitle": "Edited book", "publicationDate": {"year": "2020"},
+        "reference": {"publicationInstance": {"type": "BookAnthology"}}
+      }}
+      """,
+    )
+
+    assertEquals(null, book)
   }
 
   @Test

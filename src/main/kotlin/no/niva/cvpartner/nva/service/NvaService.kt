@@ -29,6 +29,7 @@ import no.niva.cvpartner.nva.model.Publication.isReportType
 object NvaService {
   private val NVA_BASE_URL = System.getenv("NVA_BASE_URL") ?: "https://api.nva.unit.no"
   private val NVA_SEARCH_URL = "$NVA_BASE_URL/search/resources"
+  private val USER_AGENT = userAgent(Env.getNvaContactEmail())
 
   private val logger = getLogger()
   internal val mapper = jacksonObjectMapper()
@@ -50,7 +51,6 @@ object NvaService {
     val allPublications = getPublicationTypeGroups().flatMap { (groupName, nvaTypes) ->
       val parameters = listOf(
         Pair("contributor", nvaPersonId),
-        Pair("unit", Env.getNvaInstitution()),
         Pair("category_should", nvaTypes.joinToString(",")),
         Pair("sort", "publication_date:desc"),
         Pair("size", "20"),
@@ -85,6 +85,7 @@ object NvaService {
   private fun search(parameters: List<Pair<String, String>>, errorMessage: String): List<NvaResult> {
     val (_, _, result) = Fuel.get(NVA_SEARCH_URL, parameters)
       .header("Accept", "application/json")
+      .header("User-Agent", USER_AGENT)
       .responseObject<NvaSearchResponse>(mapper)
 
     return result.fold(
@@ -94,6 +95,13 @@ object NvaService {
         throw NvaError(error, errorMessage)
       },
     )
+  }
+
+  /** Sikt's API README asks every client to identify itself with a contact email in the User-Agent. */
+  internal fun userAgent(contactEmail: String?) = if (contactEmail == null) {
+    "niva-cvpartner-nva-integration"
+  } else {
+    "niva-cvpartner-nva-integration ($contactEmail)"
   }
 
   internal fun convertToPublication(result: NvaResult): Publication? {

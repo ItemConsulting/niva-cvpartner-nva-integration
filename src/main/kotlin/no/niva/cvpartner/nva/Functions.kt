@@ -1,5 +1,6 @@
 package no.niva.cvpartner.nva
 
+import Env
 import com.microsoft.azure.functions.ExecutionContext
 import com.microsoft.azure.functions.annotation.FunctionName
 import com.microsoft.azure.functions.annotation.TimerTrigger
@@ -32,6 +33,9 @@ fun runFunction(users: List<User> = listOf()) {
   val logger = getLogger()
 
   logger.info { "Application started" }
+  if (Env.isDryRun()) {
+    logger.info { "DRY RUN: nothing is written to CVPartner. The counts below are planned changes, set dryRun=false to write." }
+  }
   val result = runProgram(users)
 
   logger.info { "Program finished" }

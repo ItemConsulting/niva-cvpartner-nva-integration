@@ -3,27 +3,26 @@ package no.niva.cvpartner.nva.model.Publication
 /**
  * The publication types to sync, matching the Cristin categories the old integration used.
  * Checked on 9 Nov 2026 by looking up NIVA's Cristin results in NVA by Cristin ID: each category
- * became exactly one NVA type, with the same count at NIVA.
+ * became exactly one NVA type, with the same count at NIVA. On 11 Nov 2026 NIVA dropped
+ * `NonFictionMonograph` (Cristin NONFICTIONBOOK) and `NonFictionChapter` (Cristin CHAPTER).
+ * On 12 Nov 2026 NIVA asked for the scientific (publication point) types plus research reports:
+ * `AcademicCommentary` was added and `BookAnthology` (Cristin ANTHOLOGYACA) dropped.
  */
 enum class CategoryType(val nvaTypes: List<String>) {
   ACADEMIC_ARTICLE(listOf("AcademicArticle")), // Cristin ARTICLE
   ACADEMIC_LITERATURE_REVIEW(listOf("AcademicLiteratureReview")), // Cristin ACADEMICREVIEW
-  ANTHOLOGY(listOf("BookAnthology")), // Cristin ANTHOLOGYACA
   ACADEMIC_MONOGRAPH(listOf("AcademicMonograph")), // Cristin MONOGRAPHACA
-  NON_FICTION_MONOGRAPH(listOf("NonFictionMonograph")), // Cristin NONFICTIONBOOK
+  ACADEMIC_COMMENTARY(listOf("AcademicCommentary")), // vitenskapelig kommentarutgave
   ACADEMIC_CHAPTER(listOf("AcademicChapter")), // Cristin CHAPTERACADEMIC
-  NON_FICTION_CHAPTER(listOf("NonFictionChapter")), // Cristin CHAPTER
   REPORT_RESEARCH(listOf("ReportResearch")), // Cristin REPORT
 }
 
 private val NVA_TYPE_MAP = mapOf(
   "AcademicArticle" to CategoryType.ACADEMIC_ARTICLE,
   "AcademicLiteratureReview" to CategoryType.ACADEMIC_LITERATURE_REVIEW,
-  "BookAnthology" to CategoryType.ANTHOLOGY,
   "AcademicMonograph" to CategoryType.ACADEMIC_MONOGRAPH,
-  "NonFictionMonograph" to CategoryType.NON_FICTION_MONOGRAPH,
+  "AcademicCommentary" to CategoryType.ACADEMIC_COMMENTARY,
   "AcademicChapter" to CategoryType.ACADEMIC_CHAPTER,
-  "NonFictionChapter" to CategoryType.NON_FICTION_CHAPTER,
   "ReportResearch" to CategoryType.REPORT_RESEARCH,
 )
 
@@ -32,15 +31,11 @@ fun getCategoryTypeOrNull(nvaType: String?): CategoryType? = nvaType?.let { NVA_
 fun isArticleType(category: CategoryType) = category == CategoryType.ACADEMIC_ARTICLE || category == CategoryType.ACADEMIC_LITERATURE_REVIEW
 
 fun isBookType(category: CategoryType) = category in listOf(
-  CategoryType.ANTHOLOGY,
   CategoryType.ACADEMIC_MONOGRAPH,
-  CategoryType.NON_FICTION_MONOGRAPH,
+  CategoryType.ACADEMIC_COMMENTARY,
 )
 
-fun isChapterType(category: CategoryType) = category in listOf(
-  CategoryType.ACADEMIC_CHAPTER,
-  CategoryType.NON_FICTION_CHAPTER,
-)
+fun isChapterType(category: CategoryType) = category == CategoryType.ACADEMIC_CHAPTER
 
 fun isReportType(category: CategoryType) = category == CategoryType.REPORT_RESEARCH
 
@@ -50,7 +45,7 @@ fun isReportType(category: CategoryType) = category == CategoryType.REPORT_RESEA
  */
 fun getPublicationTypeGroups(): Map<String, List<String>> = mapOf(
   "article" to listOf("AcademicArticle", "AcademicLiteratureReview"),
-  "book" to listOf("AcademicMonograph", "NonFictionMonograph", "BookAnthology"),
-  "chapter" to listOf("AcademicChapter", "NonFictionChapter"),
+  "book" to listOf("AcademicMonograph", "AcademicCommentary"),
+  "chapter" to listOf("AcademicChapter"),
   "report" to listOf("ReportResearch"),
 )

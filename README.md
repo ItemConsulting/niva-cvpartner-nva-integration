@@ -33,7 +33,9 @@ Logging is available in Application Insights in Azure.
 | `cvtoken` | CVPartner API token |
 | `tagIdNva` | CVPartner custom tag ID for NVA publications |
 | `cvPartnerUrl` | CVPartner API base URL |
-| `nvaInstitution` | NVA institution URI (defaults to NIVA: `https://api.nva.unit.no/cristin/organization/7464.0.0.0`) |
+| `dryRun` | Optional. Writes to CVPartner only when set to `false`; otherwise the run only reads and logs the planned changes |
+| `userAllowlist` | Optional. Comma-separated NVA person IDs to limit the run to; empty means every user |
+| `nvaContactEmail` | Optional. Contact email sent to NVA in the `User-Agent` header, as Sikt's API README asks |
 
 In production these are set in the Azure Portal under the Function's **Settings > Configuration > Application Settings**.
 

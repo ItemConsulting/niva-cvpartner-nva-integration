@@ -14,11 +14,24 @@ object Env {
 
   private val cvPartnerUrl = System.getenv("cvPartnerUrl") ?: throw Error("The 'cvPartnerUrl' env-var is not set")
 
-  // NVA institution ID for NIVA (used for search filtering)
-  private val nvaInstitution = System.getenv("nvaInstitution") ?: "7464.0.0.0"
+  // On unless set to exactly "false": a missing or mistyped setting must never turn on writes.
+  private val dryRun = System.getenv("dryRun")?.trim()?.lowercase() != "false"
+
+  // NVA person IDs, comma separated. Empty means every user.
+  private val userAllowlist = System.getenv("userAllowlist")
+    ?.split(',')
+    ?.map { it.trim() }
+    ?.filter { it.isNotEmpty() }
+    ?.toSet()
+    ?: emptySet()
+
+  // Contact email sent to NVA in the User-Agent header, as Sikt's API README asks.
+  private val nvaContactEmail = System.getenv("nvaContactEmail")?.trim()?.takeIf { it.isNotEmpty() }
 
   fun getCVPartnerToken() = token
   fun getTagIdForNva() = nvaTagIdCvPartner
   fun getCVPartnerUrl() = cvPartnerUrl
-  fun getNvaInstitution() = nvaInstitution
+  fun isDryRun() = dryRun
+  fun getUserAllowlist() = userAllowlist
+  fun getNvaContactEmail() = nvaContactEmail
 }

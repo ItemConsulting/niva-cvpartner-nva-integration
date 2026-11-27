@@ -29,7 +29,10 @@ dependencies {
 tasks.test {
   environment("tagIdNva", "test")
   environment("cvtoken", "test")
-  environment("cvPartnerUrl", "test")
+  // A closed local port too, so a write that slipped past the dry run would fail instead of returning the dry-run result
+  environment("cvPartnerUrl", "http://127.0.0.1:9")
+  // Tests run with the default, which must be a dry run
+  environment.remove("dryRun")
   // A closed local port, so no test reaches the real NVA API
   environment("NVA_BASE_URL", "http://127.0.0.1:9")
   useJUnitPlatform()

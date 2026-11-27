@@ -13,26 +13,26 @@ Sikt has announced by email that on 28 Feb 2027 it will:
 - **Switch off Cristin API v2:** requests will no longer be answered.
 - **Rename the NVA Cristin Proxy API:** `/cristin/` is removed from its endpoint names.
 
-Until then, both APIs keep working as today but only get critical fixes. A migration guide with examples is due **30 Nov 2026**. The email warns that endpoints, data model and authentication may differ.
+Until then, both APIs keep working as today but only get critical fixes. The email said a migration guide would come on 30 Nov 2026 and warned that endpoints, data model and authentication may differ. The guide came out on 6 Nov; see the checkpoint below.
 
 **Effect on the Cristin app:** when Cristin API v2 stops answering, every request fails. The app treats a failed request as "no publications", so the first run after the switch-off would delete every non-starred synced publication on every CV. **The NVA app must be live, or the Cristin app disabled, before 28 Feb 2027.**
 
-**Effect on this app:** only the default for `nvaInstitution` (`Env.kt:18`) uses the `/cristin/organization/...` form. On 9 Nov the search accepted `unit=7464` and `unit=7464.0.0.0` with the same results, and `contributor` accepts the bare person ID. So switch the default to the bare ID. The new endpoint names didn't work yet on 9 Nov (`/organization/7464.0.0.0` and `/person/{id}` returned 403).
+**Effect on this app:** none. The only `/cristin/` reference was the default for `nvaInstitution`, and that setting was removed on 11 Nov when the customer chose all publications instead of NIVA's only. `contributor` accepts the bare person ID. The new endpoint names didn't work yet on 9 Nov (`/organization/7464.0.0.0` and `/person/{id}` returned 403).
 
 **Effect on the website (outside this plan, but on the same deadline):**
 
 - **`xp-nva`:** `lib/nva/client.ts` calls `/cristin/person` (lines 94 and 131), `/cristin/organization` (166) and `/cristin/funding-sources` (193 and 218). These feed the person selector, organization names and funding sources, and will break.
-- **`xp-niva`:** `lib/niva/nva-utils.ts:43` builds `.../cristin/person/{id}` URIs to match contributors in the stored NVA data. `employee-cleanup.ts` parses the same form. If the person URIs inside NVA's data also change, the employee ↔ publication matching breaks. Whether they change should be clear from the 30 Nov guide.
+- **`xp-niva`:** `lib/niva/nva-utils.ts:43` builds `.../cristin/person/{id}` URIs to match contributors in the stored NVA data. `employee-cleanup.ts` parses the same form. If the person URIs inside NVA's data also change, the employee ↔ publication matching breaks. The guide doesn't say whether they change, so the plan is to match on numeric person IDs that `xp-nva` stores.
 
 Tell the website team and the customer that both website apps need changes by the same date. The details are in `nva-upgrade.md` in `xp-nva` and `docs/nva-upgrade.md` in `xp-niva`. The order is this app first, then `xp-nva`, then `xp-niva`.
 
-**Checkpoint, 30 Nov 2026:** read Sikt's guide and check it against:
+**Checkpoint, done 10 Nov 2026:** Sikt's guide (`migrating-from-cristin-api-v2.md` in `~/apps/nva-api-documentation`, published 6 Nov) was checked against:
 
-- the NVA search parameters and response fields this app uses
-- whether authentication is now required
-- the person and organization URI forms in the data
+- **The search parameters and response fields this app uses:** unchanged. `/search/resources` with `contributor` stays as it is. Sikt's README promises never to change or delete existing fields.
+- **Authentication:** not required. Read endpoints are open, and a token only protects against throttling under high load. With one run a night it isn't needed.
+- **The person and organization URI forms in the data:** the guide doesn't say whether the URI values in the data change when the prefix goes. Match on the numeric ID, not the full URI, and the change can't break anything.
 
-Adjust phase 2 if anything has changed.
+Phase 2 needs no changes. The guide asks clients to send a `User-Agent` header with a contact email, which this app doesn't do yet.
 
 ## Phases
 
@@ -49,7 +49,7 @@ Adjust phase 2 if anything has changed.
 
 Phases 1 and 2 don't need the customer and can start now.
 
-**Progress, 9 Nov 2026:** the phase 1 upgrade is done, apart from CI. Phase 2 items 1, 2, 6 and 7 are also done, on the branch `upgrade-and-fixes`; see "Status" in `review.md`. Next are the dry run, the allowlist and failure alerts.
+**Progress, 11 Nov 2026:** the phase 1 upgrade is done, apart from CI. Phase 2 items 1–4, 6 and 7 are also done, on the branch `upgrade-and-fixes`; see "Status" in `review.md`. Next are failure alerts and a local dry run for the pilot candidates. The local dry run only reads Flowcase and NVA, so it can run before phase 3.
 
 ## 0. Meeting with the customer's Azure contact
 
@@ -78,9 +78,7 @@ Phases 1 and 2 don't need the customer and can start now.
 4. **Pipeline access:** a deploy identity for GitHub, see "Deploy pipeline" below.
 5. **Flowcase key:** a key that can write to CVs, stored as an app setting in Azure, never in GitHub.
 6. **Flowcase test environment:** whether one exists. If not, we use the production dry run and a pilot.
-7. **Content decisions** for whoever owns them at NIVA:
-   - Only publications linked to NIVA, or all of a researcher's publications?
-   - Which publication types to include?
+7. **Content decisions:** answered by NIVA's librarian on 11 Nov; see "Customer answers" in `review.md`. All publications are shown, whatever the affiliation, and fagbok and faglig kapittel are dropped. Still to confirm: anthology versus commentary edition.
 
 ## 1. Repo basics, upgrade and CI
 
@@ -91,7 +89,7 @@ Follow `upgrade.md`, including its baseline step before changing anything. Add a
 
 ## 2. Fixes, dry run and tests
 
-1. Fix `review.md` #1–#4, and change the `nvaInstitution` default to the bare institution ID (see "Deadline" above).
+1. Fix `review.md` #1–#4. The `nvaInstitution` filter was removed instead, on 11 Nov (see "Deadline" above).
 2. **Abort on errors:** if a user's NVA call fails, skip that user and delete nothing.
 3. **Dry run:** an app setting, defaulting to on, that reads Flowcase and logs every planned create, update and delete without writing.
 4. **Allowlist:** an app setting that limits a run to the listed users, for the pilot.
@@ -103,7 +101,12 @@ Follow `upgrade.md`, including its baseline step before changing anything. Add a
 
 ### Hosting
 
-Proposed: a **new** function app for NVA, created by the customer or in a resource group we're given.
+**Decided 27 Nov 2026: Windows Consumption, like today.** The new function app goes in `rg-sharepoint-prod-flowcase-nva-int` in NIVA's subscription. This matches the existing app and the build config (`os("Windows")`, `Consumption`), so no Linux build changes are needed.
+- **The 10-minute limit isn't destructive:** a run that times out simply continues the next night. Users already synced need few writes, so each night gets further.
+- **Watch the first full run** (the migration), which could take longer than 10 minutes.
+- **If the limit becomes a problem**, Flex Consumption is the fallback.
+
+Earlier proposal, kept for reference: a **new** function app for NVA, created by the customer or in a resource group we're given.
 
 | | Flex Consumption (proposed) | Consumption (Windows, like the build config today) |
 |---|---|---|
@@ -155,9 +158,9 @@ The pipeline should never create resources or change app settings, so a pipeline
 - **Cristin IDs:** map old Cristin IDs to NVA IDs (search parameter `cristin_identifier`, or `additionalIdentifiers`). Update entries in place where Flowcase allows changing `external_unique_id`, so order, hidden flags and starred entries survive. Test this first on a pilot CV.
 - **Rate limit:** add throttling and retry on 429 for Flowcase (150 requests a minute, shared with the `xp-niva` import at 04:00).
 - **Pilot:**
-  1. Agree on 1–2 researchers with NIVA, and save copies of their current CVs.
+  1. Candidates A, B and C were proposed on 11 Nov (see `review.md`). Pick 1–2 of them, run the dry run for them first, and save copies of their current CVs.
   2. Run with writes on and the allowlist set to those researchers.
-  3. Have the researchers check their CVs.
+  3. Have NIVA's librarian, who offered to do it, and the researchers check the CVs.
 
 ## 6. Cutover
 

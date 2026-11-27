@@ -1,5 +1,6 @@
 package no.niva.cvpartner.nva
 
+import Env
 import getLogger
 import no.niva.cvpartner.nva.model.CVPartner.Blog
 import no.niva.cvpartner.nva.model.CVPartner.User
@@ -31,13 +32,32 @@ fun runProgram(users: List<User>): List<CVPartnerResult> {
   logger.info { "Running program" }
 
   logger.info { "Found ${users.size} users in CVPartner" }
-  val cvUsers = users.mapNotNull { user ->
-    CVService.getUserCV(user)?.let { cv -> CVUser(user, cv) }
+  val allowlist = Env.getUserAllowlist()
+  val selectedUsers = selectCvUsers(users, allowlist) { user -> CVService.getUserCV(user)?.let { cv -> CVUser(user, cv) } }
+
+  if (allowlist.isEmpty()) {
+    logger.info { "Found ${selectedUsers.size} users with CV's in CVPartner" }
+  } else {
+    logger.info { "Allowlist: running for ${selectedUsers.size} of ${allowlist.size} listed users (NVA person IDs: ${allowlist.joinToString()})" }
   }
 
-  logger.info { "Found ${cvUsers.size} users with CV's in CVPartner" }
+  return selectedUsers.map { runProgramForSingleUser(it) }
+}
 
-  return cvUsers.map { runProgramForSingleUser(it) }
+/**
+ * Reads the users' CVs. With an allowlist, keeps only the listed users and stops reading
+ * once all of them are found. The NVA person ID is only on the CV, so CVs must be read to find them.
+ */
+fun selectCvUsers(users: List<User>, allowlist: Set<String>, readCv: (User) -> CVUser?): List<CVUser> {
+  if (allowlist.isEmpty()) return users.mapNotNull(readCv)
+
+  val found = mutableListOf<CVUser>()
+  for (user in users) {
+    val cvUser = readCv(user) ?: continue
+    if (cvUser.cv.getNvaId() in allowlist) found.add(cvUser)
+    if (found.size == allowlist.size) break
+  }
+  return found
 }
 
 /*
@@ -63,6 +83,9 @@ fun runProgramForSingleUser(cvUser: CVUser): CVPartnerResult {
 
   logger.info { "User $userId has ${normalBlogs.size} normal blogs in CVPartner" }
   logger.info { "User $userId has ${starredBlogs.size} starred blogs in CVPartner. These will not be deleted." }
+  starredBlogs.forEach { logger.info { "Starred blog ${it._id} (external ID ${it.external_unique_id}): ${it.name?.get("no")}" } }
+  existingBlogs.filter { it.external_unique_id == null }
+    .forEach { logger.info { "Manual blog ${it._id}, never deleted: ${it.name?.get("no")}" } }
 
   // If NVA fails, change nothing for this user: missing publications would otherwise look removed and be deleted.
   val (allPublications, starredPublications) = try {
